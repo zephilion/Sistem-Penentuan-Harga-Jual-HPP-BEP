@@ -8,7 +8,7 @@ Program/Sistem berbasis konsol terminal yang dibangun menggunakan bahasa pemrogr
 
 Banyak calon/pelaku UMKM masih menentukan harga jual produk secara konvensional (perkiraan) tanpa memperhitungkan:
 
-1. **Faktor Penyusutan Bahan Baku (*Waste/Shrinkage*):** Kehilangan berat atau volume bahan selama proses persiapan dan pengolahan (contoh: kulit dan biji buah yang terbuang saat dikupas, atau es batu yang mencair).
+1. **Faktor Penyusutan Bahan Baku (*Waste*):** Kehilangan berat atau volume bahan selama proses persiapan dan pengolahan (contoh: kulit dan biji buah yang terbuang saat dikupas, atau es batu yang mencair).
 2. **Pemisahan Biaya Tetap (*Fixed Cost*) dan Biaya Variabel (*Variable Cost*):** Tanpa pemisahan ini, pemilik usaha tidak mengetahui target minimal penjualan harian/bulanan untuk menutup biaya operasional rutin (sewa tempat, gaji karyawan, listrik/air).
 
 ---
