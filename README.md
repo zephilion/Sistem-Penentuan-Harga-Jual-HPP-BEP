@@ -1,4 +1,4 @@
-# Sistem Penentuan Harga Jual (HPP & Break-Even Point) UMKM Kuliner
+# Sistem Penentuan Harga Jual (HPP & Break-Even Point) UMKM
 
 Program/Sistem berbasis konsol terminal yang dibangun menggunakan bahasa pemrograman **Java** untuk membantu para calon/pelaku UMKM menghitung Harga Pokok Penjualan (HPP), menentukan rekomendasi harga jual, serta memproyeksikan *Break-Even Point.
 
