@@ -54,15 +54,11 @@ public class App {
     }
 
     private static boolean konfirmasiKembali() {
-        System.out.print("\n  > Kembali ke menu utama? (y/n) > ");
+        System.out.print("\n  > Tekan Enter untuk kembali ke menu utama > ");
         String jawab = scanner.nextLine().trim().toLowerCase();
-        if (!jawab.equals("y")) {
-            System.out.print("\n  > (Peringatan kedua) Kembali ke menu utama? (y/n) > ");
-            String keluar = scanner.nextLine().trim().toLowerCase();
-            if (!keluar.equals("y")) {
-                System.out.println("\n  [INFO] Terima kasih telah menggunakan program ini.");
-                return false;
-            }
+        if (jawab.equals("exit") || jawab.equals("keluar")) {
+            System.out.println("\n  [INFO] Terima kasih telah menggunakan program ini.");
+            return false;
         }
         return true;
     }
@@ -94,7 +90,7 @@ public class App {
         biayaTetapBulanan = sewa + gaji + utilitas;
 
         System.out.println("------------------------------------------------------------------");
-        System.out.printf("  [OK] Biaya Tetap Baru : Rp %,.0f/bln (Rp %,.0f/hari)%n",
+        System.out.printf("  [UPDATED] Biaya Tetap Baru : Rp %,.0f/bln (Rp %,.0f/hari)%n",
                 biayaTetapBulanan, (biayaTetapBulanan / hariKerjaSebulan));
     }
 
@@ -166,15 +162,15 @@ public class App {
 
     private static void tampilkanAnalisisMenu() {
         if (daftarMenu.isEmpty()) {
-            System.out.println("\n  [INFO] Belum ada menu terdaftar. Pilih menu [2] terlebih dahulu.");
+            System.out.println("\n  [ERROR] Belum ada menu terdaftar. Pilih menu [2] terlebih dahulu.");
             return;
         }
 
         System.out.println("\n+=========================================================================================+");
-        System.out.println("|                        TABEL ANALISIS HARGA JUAL & BREAK-EVEN POINT                     |");
-        System.out.println("+----+----------------------+------------+------------+------------+----------+-----------+");
+        System.out.println("|                               TABEL ANALISIS HARGA JUAL & BEP                           |");
+        System.out.println("|----+----------------------+------------+------------+------------+----------+-----------|");
         System.out.println("| No | Nama Menu            | HPP/Porsi  | Harga Jual | Profit/Pcs | BEP/Bln  | BEP/Hari  |");
-        System.out.println("+----+----------------------+------------+------------+------------+----------+-----------+");
+        System.out.println("|----+----------------------+------------+------------+------------+----------+-----------|");
 
         for (int i = 0; i < daftarMenu.size(); i++) {
             Menu m = daftarMenu.get(i);
@@ -193,12 +189,12 @@ public class App {
                     teksBepBln,
                     teksBepHari);
         }
-        System.out.println("+----+----------------------+------------+------------+------------+----------+-----------+");
+        System.out.println("|----+----------------------+------------+------------+------------+----------+-----------|");
     }
 
     private static void simulasiPenjualan() {
         if (daftarMenu.isEmpty()) {
-            System.out.println("\n  [INFO] Belum ada menu untuk disimulasikan.");
+            System.out.println("\n  [ERROR] Belum ada menu untuk disimulasikan.");
             return;
         }
 
@@ -223,11 +219,11 @@ public class App {
 
         System.out.println("\n+----------------------------------------------------------------+");
         System.out.printf("| PROYEKSI BULANAN: %-44s |%n", potongTeks(m.getNamaMenu().toUpperCase(), 44));
-        System.out.println("+-----------------------------------+----------------------------+");
+        System.out.println("|-----------------------------------+----------------------------|");
         System.out.printf("| Volume Penjualan (%2d hari kerja)  | %,19d porsi  |%n", hariKerjaSebulan, totalUnitBulan);
         System.out.printf("| Omzet Kotor Bulanan               | Rp %,23.0f |%n", omzetBulan);
         System.out.printf("| Total Modal (Variabel + Tetap)    | Rp %,23.0f |%n", (totalModalVariabel + biayaTetapBulanan));
-        System.out.println("+-----------------------------------+----------------------------+");
+        System.out.println("|-----------------------------------+----------------------------|");
         System.out.printf("| ESTIMASI LABA BERSIH              | Rp %,23.0f |%n", labaBersih);
         System.out.printf("| STATUS KESEHATAN USAHA            | %-26s |%n", status);
         System.out.println("+-----------------------------------+----------------------------+");

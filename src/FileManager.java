@@ -9,11 +9,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
 public class FileManager {
-    private static final String FILE_NAME = "laporan_hpp_umkm.csv";
+    private static final String FILE_NAME = "laporan_analisis_hpp_bep.csv";
 
     public static void simpanKeCSV(ArrayList<Menu> daftarMenu, double biayaTetapBulanan, int hariKerjaSebulan) {
         if (daftarMenu.isEmpty()) {
-            System.out.println("\n  [INFO] Belum ada data menu untuk diekspor.");
+            System.out.println("\n  [ERROR] Belum ada data menu untuk diekspor.");
             return;
         }
 
@@ -23,10 +23,7 @@ public class FileManager {
         double biayaTetapHarian = biayaTetapBulanan / hariKerjaSebulan;
 
         try (PrintWriter writer = new PrintWriter(new FileWriter(FILE_NAME))) {
-            // =========================================================================
-            // BAGIAN 1: KOP LAPORAN & RINGKASAN BIAYA TETAP (FIXED COST)
-            // =========================================================================
-            writer.println("LAPORAN ANALISIS HARGA POKOK PENJUALAN (HPP) & BREAK-EVEN POINT (BEP)");
+            writer.println("LAPORAN ANALISIS HARGA POKOK PENJUALAN (HPP) & BEP");
             writer.println("Tanggal Cetak;" + waktuCetak);
             writer.println();
             writer.println("A. RINGKASAN BIAYA TETAP USAHA (FIXED COST)");
