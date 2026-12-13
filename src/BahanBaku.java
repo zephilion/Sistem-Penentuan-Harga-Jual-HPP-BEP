@@ -20,6 +20,7 @@ public class BahanBaku {
         return hargaPerUnit * takaranPakai * faktorSusut;
     }
 
+    
     public String getNama() {
         return nama;
     }
