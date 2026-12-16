@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Visualisasi Alur ArrayList Java - HPP & BEP</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+  h1 { margin: 0 0 6px 0; font-size: 22px; color: #38bdf8; }
+  p.sub { margin: 0 0 18px 0; color: #94a3b8; font-size: 14px; }
+
+  .controls { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; justify-content: center; }
+  button {
+    background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
+    padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
+    transition: all 0.2s;
+  }
+  button:hover:not(:disabled) { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+
+  .stage {
+    width: 100%; max-width: 1050px; background: #1e293b; border: 1px solid #334155;
+    border-radius: 12px; padding: 20px; display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px;
+  }
+  @media (max-width: 800px) { .stage { grid-template-columns: 1fr; } }
+
+  /* Panel Kode & Penjelasan */
+  .code-panel { display: flex; flex-direction: column; gap: 12px; }
+  .explain-box {
+    background: #0f172a; border-left: 4px solid #38bdf8; padding: 14px;
+    border-radius: 6px; min-height: 95px;
+  }
+  .step-badge {
+    display: inline-block; background: #0284c7; color: #fff; font-size: 11px;
+    padding: 2px 8px; border-radius: 12px; font-weight: bold; margin-bottom: 6px;
+  }
+  .explain-text { font-size: 14px; line-height: 1.5; color: #e2e8f0; margin: 0; }
+
+  pre {
+    background: #020617; border: 1px solid #334155; border-radius: 8px; padding: 14px;
+    font-family: 'Consolas', monospace; font-size: 13px; line-height: 1.5; margin: 0; overflow-x: auto;
+    color: #94a3b8;
+  }
+  .hl { background: rgba(56, 189, 248, 0.2); color: #fff; display: block; border-left: 3px solid #38bdf8; padding-left: 6px; margin-left: -9px; }
+
+  /* Panel Memori */
+  .memory-panel {
+    background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 16px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .mem-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; font-weight: bold; }
+
+  .array-box {
+    border: 2px dashed #475569; border-radius: 8px; padding: 12px; background: #1e293b;
+    transition: all 0.3s;
+  }
+  .array-header { font-family: 'Consolas', monospace; font-size: 13px; color: #fbbf24; margin-bottom: 10px; font-weight: bold; }
+  .slots { display: flex; gap: 10px; flex-wrap: wrap; min-height: 58px; align-items: center; }
+  .empty-hint { color: #64748b; font-style: italic; font-size: 13px; }
+
+  .slot {
+    background: #0f172a; border: 2px solid #38bdf8; border-radius: 8px; padding: 8px 12px;
+    min-width: 110px; animation: popIn 0.35s ease-out; position: relative;
+  }
+  .slot.active-read { border-color: #22c55e; box-shadow: 0 0 15px rgba(34, 197, 94, 0.45); background: #052e16; }
+  .slot-idx { font-size: 11px; color: #38bdf8; font-family: 'Consolas', monospace; font-weight: bold; }
+  .slot-val { font-size: 13px; font-weight: bold; color: #fff; margin-top: 2px; }
+  .slot-sub { font-size: 11px; color: #94a3b8; }
+
+  .temp-obj {
+    border: 2px solid #a855f7; background: rgba(168, 85, 247, 0.1); border-radius: 8px; padding: 12px;
+    animation: popIn 0.35s ease-out;
+  }
+  .temp-header { font-family: 'Consolas', monospace; font-size: 13px; color: #d8b4fe; font-weight: bold; margin-bottom: 8px; }
+
+  .output-console {
+    background: #020617; border: 1px solid #22c55e; border-radius: 8px; padding: 12px;
+    font-family: 'Consolas', monospace; font-size: 12px; color: #4ade80;
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+  <h1>Visualisasi Memori Java: Nested ArrayList</h1>
+  <p class="sub">Alur pembentukan, penambahan (.add), hingga pemanggilan (.get) pada App.java & Menu.java</p>
+
+  <div class="controls">
+    <button id="btnPrev" onclick="prevStep()">&#9664; Sebelumnya</button>
+    <button id="btnPlay" class="primary" onclick="togglePlay()">&#9654; Putar Otomatis</button>
+    <button id="btnNext" onclick="nextStep()">Selanjutnya &#9654;</button>
+    <button onclick="resetSim()">&#8634; Ulang dari Awal</button>
+  </div>
+
+  <div class="stage">
+    <!-- KIRI: KODE & PENJELASAN -->
+    <div class="code-panel">
+      <div class="explain-box">
+        <span class="step-badge" id="stepBadge">LANGKAH 1 / 8</span>
+        <p class="explain-text" id="explainText"></p>
+      </div>
+      <pre id="codeBlock"></pre>
+    </div>
+
+    <!-- KANAN: VISUALISASI MEMORI -->
+    <div class="memory-panel">
+      <div class="mem-title">Visualisasi Memori Java (Heap & Referensi Objek)</div>
+
+      <!-- 1. DAFTAR MENU (APP.JAVA) -->
+      <div class="array-box">
+        <div class="array-header">App.java &rarr; ArrayList&lt;Menu&gt; daftarMenu</div>
+        <div class="slots" id="daftarMenuSlots">
+          <span class="empty-hint">[ Kosong / Belum Dibuat ]</span>
+        </div>
+      </div>
+
+      <!-- 2. OBJEK MENU & DAFTAR BAHAN (MENU.JAVA) -->
+      <div id="tempMenuArea"></div>
+
+      <!-- 3. OUTPUT PEMANGGILAN -->
+      <div id="outputArea"></div>
+    </div>
+  </div>
+
+<script>
+const steps = [
+  {
+    badge: "LANGKAH 1 / 8 — INISIALISASI INDUK",
+    text: "Saat aplikasi dijalankan (java App), Java membuat daftar induk kosong <b>daftarMenu</b> di memori global App.java. Kapasitas awalnya 0.",
+    code: [
+      { line: "// Di dalam App.java", hl: false },
+      { line: "private static ArrayList<Menu> daftarMenu = new ArrayList<>();", hl: true },
+      { line: "", hl: false },
+      { line: "public static void main(String[] args) { ... }", hl: false }
+    ],
+    menuList: [],
+    tempMenu: null,
+    output: null
+  },
+  {
+    badge: "LANGKAH 2 / 8 — BUAT OBJEK MENU BARU",
+    text: "Di Menu [2], baris <b>new Menu(\"Jus Mangga\", 950, 45)</b> menciptakan 1 objek Menu baru. Di dalamnya otomatis tercipta <b>daftarBahan</b> yang masih kosong.",
+    code: [
+      { line: "// Di dalam App.java -> tambahMenuBaru()", hl: false },
+      { line: "Menu menu = new Menu(\"Jus Mangga\", 950, 45);", hl: true },
+      { line: "// Di dalam Menu.java otomatis terbentuk:", hl: false },
+      { line: "private ArrayList<BahanBaku> daftarBahan = new ArrayList<>();", hl: true }
+    ],
+    menuList: [],
+    tempMenu: { title: "Objek Sementara: menu (\"Jus Mangga\")", bahan: [] },
+    output: null
+  },
+  {
+    badge: "LANGKAH 3 / 8 — TAMBAH BAHAN KE-1 (.add)",
+    text: "Pengguna menginput bahan pertama (Mangga). Method <b>menu.tambahBahan(...)</b> memanggil <b>daftarBahan.add()</b> dan menaruh objek Mangga ke <b>Indeks [0]</b>.",
+    code: [
+      { line: "// Perulangan input bahan ke-1", hl: false },
+      { line: "menu.tambahBahan(new BahanBaku(\"Mangga\", 22000, 1000, 150, 25));", hl: true },
+      { line: "// Di dalam Menu.java:", hl: false },
+      { line: "daftarBahan.add(bahan); // Masuk ke indeks 0", hl: true }
+    ],
+    menuList: [],
+    tempMenu: {
+      title: "Objek Sementara: menu (\"Jus Mangga\")",
+      bahan: [{ idx: 0, name: "Mangga", sub: "Rp 4.125 / porsi" }]
+    },
+    output: null
+  },
+  {
+    badge: "LANGKAH 4 / 8 — TAMBAH BAHAN KE-2 & KE-3 (.add)",
+    text: "Loop berlanjut untuk Gula Cair dan Es Batu. ArrayList otomatis menambah slot baru di belakangnya: Gula Cair masuk <b>Indeks [1]</b>, Es Batu masuk <b>Indeks [2]</b>.",
+    code: [
+      { line: "// Perulangan input bahan ke-2 dan ke-3", hl: false },
+      { line: "menu.tambahBahan(new BahanBaku(\"Gula Cair\", 18000, 1000, 30, 2));", hl: true },
+      { line: "menu.tambahBahan(new BahanBaku(\"Es Batu\", 10000, 5000, 150, 15));", hl: true }
+    ],
+    menuList: [],
+    tempMenu: {
+      title: "Objek Sementara: menu (\"Jus Mangga\")",
+      bahan: [
+        { idx: 0, name: "Mangga", sub: "Rp 4.125 / porsi" },
+        { idx: 1, name: "Gula Cair", sub: "Rp 551 / porsi" },
+        { idx: 2, name: "Es Batu", sub: "Rp 345 / porsi" }
+      ]
+    },
+    output: null
+  },
+  {
+    badge: "LANGKAH 5 / 8 — SIMPAN MENU KE INDUK (.add)",
+    text: "Selesai input bahan (user ketik 'n'). Seluruh paket objek <b>menu</b> (beserta 3 bahan di dalamnya) dimasukkan ke <b>daftarMenu</b> pada <b>Indeks [0]</b>.",
+    code: [
+      { line: "// Setelah loop bahan selesai di App.java:", hl: false },
+      { line: "daftarMenu.add(menu);", hl: true },
+      { line: "// Seluruh objek Menu + daftarBahan masuk ke indeks 0!", hl: false }
+    ],
+    menuList: [
+      { idx: 0, name: "Menu: Jus Mangga", sub: "3 Bahan | HPP Rp 5.971" }
+    ],
+    tempMenu: null,
+    output: null
+  },
+  {
+    badge: "LANGKAH 6 / 8 — TAMBAH MENU KEDUA",
+    text: "Jika pengguna menambah menu lain (misal: \"Kopi Susu\"), proses yang sama berulang. Objek Menu baru masuk ke <b>daftarMenu Indeks [1]</b> dengan daftar bahannya sendiri.",
+    code: [
+      { line: "// Input menu kedua di Menu [2]:", hl: false },
+      { line: "Menu menu2 = new Menu(\"Kopi Susu\", 1200, 50);", hl: false },
+      { line: "menu2.tambahBahan(...); // Kopi, Susu, Gula Aren", hl: false },
+      { line: "daftarMenu.add(menu2); // Masuk ke indeks 1", hl: true }
+    ],
+    menuList: [
+      { idx: 0, name: "Menu: Jus Mangga", sub: "3 Bahan | HPP Rp 5.971" },
+      { idx: 1, name: "Menu: Kopi Susu", sub: "3 Bahan | HPP Rp 7.358" }
+    ],
+    tempMenu: null,
+    output: null
+  },
+  {
+    badge: "LANGKAH 7 / 8 — PANGGIL DENGAN LOOP (MENU 3)",
+    text: "Saat Menu [3] (Tabel Analisis) dipilih, <b>for-loop</b> membaca <b>daftarMenu.get(i)</b> dari indeks 0 sampai size()-1, lalu memanggil getter & method hitung di dalamnya.",
+    code: [
+      { line: "// Di dalam App.java -> tampilkanAnalisisMenu()", hl: false },
+      { line: "for (int i = 0; i < daftarMenu.size(); i++) {", hl: true },
+      { line: "    Menu m = daftarMenu.get(i);", hl: true },
+      { line: "    System.out.printf(\"%s | Rp %.0f\", m.getNamaMenu(), m.hitungHPP());", hl: true },
+      { line: "}", hl: false }
+    ],
+    menuList: [
+      { idx: 0, name: "Menu: Jus Mangga", sub: "3 Bahan | HPP Rp 5.971", active: true },
+      { idx: 1, name: "Menu: Kopi Susu", sub: "3 Bahan | HPP Rp 7.358", active: true }
+    ],
+    tempMenu: null,
+    output: "OUTPUT TABEL:\n1. Jus Mangga  | HPP: Rp 5.971 | Harga Jual: Rp 11.000\n2. Kopi Susu   | HPP: Rp 7.358 | Harga Jual: Rp 15.000"
+  },
+  {
+    badge: "LANGKAH 8 / 8 — PANGGIL SPESIFIK (MENU 4)",
+    text: "Di Menu [4] (Simulasi), user memilih nomor urut <b>2</b> (Kopi Susu). Karena indeks mulai dari 0, kode menghitung <b>idx = 2 - 1 = 1</b>, lalu mengambil <b>daftarMenu.get(1)</b>.",
+    code: [
+      { line: "// User ketik nomor menu: 2", hl: false },
+      { line: "int idx = (int) bacaAngka() - 1; // idx = 1", hl: true },
+      { line: "Menu m = daftarMenu.get(idx);    // Ambil Indeks [1]", hl: true },
+      { line: "double hpp = m.hitungHPP();      // Rp 7.358", hl: true }
+    ],
+    menuList: [
+      { idx: 0, name: "Menu: Jus Mangga", sub: "3 Bahan | HPP Rp 5.971", active: false },
+      { idx: 1, name: "Menu: Kopi Susu", sub: "3 Bahan | HPP Rp 7.358", active: true }
+    ],
+    tempMenu: null,
+    output: "SIMULASI TERPILIH (Indeks [1]):\nNama Menu : Kopi Susu\nModal HPP : Rp 7.358 | Harga Jual : Rp 15.000"
+  }
+];
+
+let current = 0;
+let timer = null;
+
+function render() {
+  const s = steps[current];
+  document.getElementById("stepBadge").textContent = s.badge;
+  document.getElementById("explainText").innerHTML = s.text;
+
+  // Render Kode
+  const codeEl = document.getElementById("codeBlock");
+  codeEl.innerHTML = s.code.map(c =>
+    c.hl ? `<span class="hl">${escapeHtml(c.line)}</span>` : `${escapeHtml(c.line)}\n`
+  ).join("");
+
+  // Render daftarMenu
+  const menuContainer = document.getElementById("daftarMenuSlots");
+  if (s.menuList.length === 0) {
+    menuContainer.innerHTML = `<span class="empty-hint">[ ] Kosong (size = 0)</span>`;
+  } else {
+    menuContainer.innerHTML = s.menuList.map(m => `
+      <div class="slot ${m.active ? 'active-read' : ''}">
+        <div class="slot-idx">Indeks [${m.idx}]</div>
+        <div class="slot-val">${m.name}</div>
+        <div class="slot-sub">${m.sub}</div>
+      </div>
+    `).join("");
+  }
+
+  // Render tempMenu / daftarBahan
+  const tempArea = document.getElementById("tempMenuArea");
+  if (s.tempMenu) {
+    const bahanHtml = s.tempMenu.bahan.length === 0
+      ? `<span class="empty-hint">[ ] daftarBahan kosong (size = 0)</span>`
+      : s.tempMenu.bahan.map(b => `
+          <div class="slot" style="border-color:#a855f7;">
+            <div class="slot-idx" style="color:#d8b4fe;">Indeks [${b.idx}]</div>
+            <div class="slot-val">${b.name}</div>
+            <div class="slot-sub">${b.sub}</div>
+          </div>
+        `).join("");
+
+    tempArea.innerHTML = `
+      <div class="temp-obj">
+        <div class="temp-header">${s.tempMenu.title} &rarr; ArrayList&lt;BahanBaku&gt; daftarBahan</div>
+        <div class="slots">${bahanHtml}</div>
+      </div>
+    `;
+  } else {
+    tempArea.innerHTML = "";
+  }
+
+  // Render Output
+  const outArea = document.getElementById("outputArea");
+  if (s.output) {
+    outArea.innerHTML = `<div class="output-console"><pre style="border:none;padding:0;color:#4ade80;">${s.output}</pre></div>`;
+  } else {
+    outArea.innerHTML = "";
+  }
+
+  document.getElementById("btnPrev").disabled = current === 0;
+  document.getElementById("btnNext").disabled = current === steps.length - 1;
+}
+
+function escapeHtml(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function nextStep() {
+  if (current < steps.length - 1) { current++; render(); }
+  else { stopPlay(); }
+}
+
+function prevStep() {
+  if (current > 0) { current--; render(); }
+}
+
+function resetSim() {
+  stopPlay();
+  current = 0;
+  render();
+}
+
+function togglePlay() {
+  if (timer) { stopPlay(); }
+  else {
+    if (current === steps.length - 1) current = 0;
+    render();
+    document.getElementById("btnPlay").innerHTML = "&#10074;&#10074; Jeda";
+    timer = setInterval(nextStep, 2600);
+  }
+}
+
+function stopPlay() {
+  clearInterval(timer);
+  timer = null;
+  document.getElementById("btnPlay").innerHTML = "&#9654; Putar Otomatis";
+}
+
+render();
+</script>
+</body>
+</html>

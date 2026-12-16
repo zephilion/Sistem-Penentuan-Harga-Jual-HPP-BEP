@@ -2,15 +2,14 @@ import java.util.ArrayList;
 
 public class Menu {
     private String namaMenu;
-    private ArrayList<BahanBaku> daftarBahan;
+    private ArrayList<BahanBaku> daftarBahan = new ArrayList<>();
     private double biayaKemasan;
-    private double targetMarginPersen;
+    private double targetMargin;
 
-    public Menu(String namaMenu, double biayaKemasan, double targetMarginPersen) {
+    public Menu(String namaMenu, double biayaKemasan, double targetMargin) {
         this.namaMenu = namaMenu;
-        this.daftarBahan = new ArrayList<>();
         this.biayaKemasan = biayaKemasan;
-        this.targetMarginPersen = targetMarginPersen;
+        this.targetMargin = targetMargin;
     }
 
     public void tambahBahan(BahanBaku bahan) {
@@ -29,30 +28,27 @@ public class Menu {
         return hitungTotalBiayaBahan() + biayaKemasan;
     }
 
-    public double hitungHargaJualIdeal() {
-        double hpp = hitungHPP();
-        double marginDesimal = targetMarginPersen / 100.0;
-        if (marginDesimal >= 1.0) return hpp * 2;
-        return hpp / (1.0 - marginDesimal);
-    }
-
     public double hitungHargaJualBulat() {
-        double ideal = hitungHargaJualIdeal();
-        return Math.ceil(ideal / 500.0) * 500.0;
+        double hpp = hitungHPP();
+        double marginDesimal = targetMargin / 100;
+        double hargaIdeal = hpp / (1 - marginDesimal);
+        return Math.ceil(hargaIdeal / 500) * 500;
     }
 
     public double hitungProfitPerPorsi() {
         return hitungHargaJualBulat() - hitungHPP();
     }
 
-    public double hitungBEPUnitBulanan(double totalBiayaTetapBulanan) {
-        double profitPerUnit = hitungProfitPerPorsi();
-        if (profitPerUnit <= 0) return -1;
-        return Math.ceil(totalBiayaTetapBulanan / profitPerUnit);
+    public double hitungBEPUnitBulanan(double biayaTetapBulanan) {
+        double profit = hitungProfitPerPorsi();
+        if (profit <= 0) {
+            return -1;
+        }
+        return Math.ceil(biayaTetapBulanan / profit);
     }
 
     public String getNamaMenu() { return namaMenu; }
     public double getBiayaKemasan() { return biayaKemasan; }
-    public double getTargetMarginPersen() { return targetMarginPersen; }
+    public double getTargetMargin() { return targetMargin; }
     public ArrayList<BahanBaku> getDaftarBahan() { return daftarBahan; }
 }

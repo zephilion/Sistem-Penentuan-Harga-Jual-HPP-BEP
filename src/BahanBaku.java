@@ -13,14 +13,16 @@ public class BahanBaku {
         this.persenSusut = persenSusut;
     }
 
+    // Rumus menghitung biaya bahan per porsi + faktor penyusutan (waste)
     public double hitungBiayaPerPorsi() {
-        if (nettoKemasan <= 0) return 0;
-        double hargaPerUnit = hargaBeli / nettoKemasan;
-        double faktorSusut = 1.0 + (persenSusut / 100.0);
-        return hargaPerUnit * takaranPakai * faktorSusut;
+        if (nettoKemasan <= 0) {
+            return 0;
+        }
+        double hargaPerGram = hargaBeli / nettoKemasan;
+        double faktorSusut = 1 + (persenSusut / 100);
+        return hargaPerGram * takaranPakai * faktorSusut;
     }
 
-    
     public String getNama() {
         return nama;
     }

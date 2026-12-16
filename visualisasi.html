@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visualisasi Arsitektur & Alur Data - Sistem HPP & BEP</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+  h1 { margin: 0 0 6px 0; font-size: 22px; color: #38bdf8; text-align: center; }
+  p.sub { margin: 0 0 18px 0; color: #94a3b8; font-size: 14px; text-align: center; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; justify-content: center; }
+  .tab-btn {
+    background: #1e293b; color: #94a3b8; border: 1px solid #334155;
+    padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
+    transition: all 0.2s;
+  }
+  .tab-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; box-shadow: 0 0 12px rgba(56, 189, 248, 0.3); }
+  .tab-btn:hover:not(.active) { background: #334155; color: #fff; }
+
+  .container {
+    width: 100%; max-width: 1100px; background: #1e293b; border: 1px solid #334155;
+    border-radius: 12px; padding: 22px; min-height: 480px;
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+
+  /* TAB 1: HIERARKI BERTINGKAT */
+  .hierarchy-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 850px) { .hierarchy-grid { grid-template-columns: 1fr; } }
+
+  .tree-area { display: flex; flex-direction: column; align-items: center; gap: 10px; background: #0f172a; padding: 20px; border-radius: 10px; border: 1px solid #334155; }
+  .node-row { display: flex; gap: 16px; align-items: center; justify-content: center; flex-wrap: wrap; width: 100%; }
+  .class-card {
+    background: #1e293b; border: 2px solid #475569; border-radius: 10px; padding: 14px 18px;
+    cursor: pointer; transition: all 0.25s; min-width: 220px; text-align: center;
+  }
+  .class-card:hover { transform: translateY(-2px); border-color: #38bdf8; }
+  .class-card.selected { border-color: #38bdf8; background: #0c4a6e; box-shadow: 0 0 15px rgba(56, 189, 248, 0.35); }
+  .class-card.utility { border-style: dashed; border-color: #fbbf24; }
+  .class-card.utility.selected { background: #451a03; border-color: #fbbf24; box-shadow: 0 0 15px rgba(251, 191, 36, 0.3); }
+
+  .lvl-tag { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; padding: 2px 8px; border-radius: 10px; font-weight: bold; display: inline-block; margin-bottom: 6px; }
+  .lvl-1 { background: #0284c7; color: #fff; }
+  .lvl-2 { background: #7e22ce; color: #fff; }
+  .lvl-3 { background: #15803d; color: #fff; }
+  .lvl-util { background: #b45309; color: #fff; }
+
+  .class-name { font-family: 'Consolas', monospace; font-size: 16px; font-weight: bold; color: #fff; }
+  .class-role { font-size: 12px; color: #cbd5e1; margin-top: 4px; }
+  .connector { color: #38bdf8; font-size: 13px; font-weight: bold; text-align: center; font-family: 'Consolas', monospace; }
+
+  .detail-panel { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 18px; }
+  .detail-panel h3 { margin: 0 0 10px 0; color: #38bdf8; font-family: 'Consolas', monospace; }
+  .detail-sec { margin-bottom: 14px; }
+  .detail-sec h4 { margin: 0 0 6px 0; font-size: 12px; text-transform: uppercase; color: #94a3b8; }
+  .detail-list { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: #e2e8f0; }
+  .code-pill { font-family: 'Consolas', monospace; background: #1e293b; padding: 2px 6px; border-radius: 4px; color: #fbbf24; font-size: 12px; }
+
+  /* TAB 2: SIMULASI STEP BY STEP */
+  .sim-controls { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  button.ctrl {
+    background: #0f172a; color: #e2e8f0; border: 1px solid #475569;
+    padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px;
+  }
+  button.ctrl:hover:not(:disabled) { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  button.ctrl:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.ctrl.primary { background: #0284c7; border-color: #38bdf8; }
+
+  .sim-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 18px; }
+  @media (max-width: 850px) { .sim-grid { grid-template-columns: 1fr; } }
+
+  .explain-card { background: #0f172a; border-left: 4px solid #38bdf8; padding: 14px; border-radius: 6px; margin-bottom: 12px; }
+  .badge { background: #0284c7; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: bold; }
+  .explain-p { margin: 8px 0 0 0; font-size: 13.5px; line-height: 1.5; color: #e2e8f0; }
+
+  pre.code-view {
+    background: #020617; border: 1px solid #334155; border-radius: 8px; padding: 12px;
+    font-family: 'Consolas', monospace; font-size: 12.5px; line-height: 1.5; margin: 0; overflow-x: auto; color: #94a3b8;
+  }
+  .hl { background: rgba(56, 189, 248, 0.22); color: #fff; display: block; border-left: 3px solid #38bdf8; padding-left: 6px; margin-left: -9px; }
+
+  .mem-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .zone { border: 1px dashed #475569; border-radius: 8px; padding: 10px; background: #1e293b; }
+  .zone-title { font-family: 'Consolas', monospace; font-size: 12px; color: #fbbf24; font-weight: bold; margin-bottom: 8px; }
+  .slot-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; min-height: 46px; }
+  .slot {
+    background: #0f172a; border: 2px solid #38bdf8; border-radius: 6px; padding: 6px 10px;
+    font-size: 12px; animation: pop 0.3s ease;
+  }
+  .slot.purple { border-color: #a855f7; }
+  .slot.green { border-color: #22c55e; background: #052e16; box-shadow: 0 0 12px rgba(34, 197, 94, 0.35); }
+  .slot-idx { font-family: 'Consolas', monospace; font-size: 10px; color: #38bdf8; font-weight: bold; }
+  .slot.purple .slot-idx { color: #d8b4fe; }
+  .slot.green .slot-idx { color: #4ade80; }
+  .slot-main { font-weight: bold; color: #fff; }
+  .slot-desc { font-size: 11px; color: #94a3b8; }
+
+  .io-box {
+    background: #020617; border: 1px solid #22c55e; border-radius: 6px; padding: 10px;
+    font-family: 'Consolas', monospace; font-size: 12px; color: #4ade80; white-space: pre-wrap;
+  }
+
+  /* TAB 3: DATA PIPELINE */
+  .pipeline { display: flex; flex-direction: column; gap: 14px; }
+  .pipe-step {
+    display: grid; grid-template-columns: 180px 1fr; gap: 16px; background: #0f172a;
+    border: 1px solid #334155; border-radius: 8px; padding: 14px; align-items: center;
+  }
+  @media (max-width: 700px) { .pipe-step { grid-template-columns: 1fr; } }
+  .pipe-stage { font-weight: bold; color: #38bdf8; font-size: 14px; }
+  .pipe-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .pipe-desc { font-size: 13px; line-height: 1.5; color: #e2e8f0; }
+  .pipe-arrow { text-align: center; color: #fbbf24; font-weight: bold; font-size: 13px; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop { 0% { transform: scale(0.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+</style>
+</head>
+<body>
+
+  <h1>Visualisasi Arsitektur, Pembuatan Objek & Alur Data Java</h1>
+  <p class="sub">Sistem Penentuan Harga Jual (HPP & Break-Even Point) UMKM Kuliner</p>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab1', this)">1. Hubungan Bertingkat (OOP)</button>
+    <button class="tab-btn" onclick="switchTab('tab2', this)">2. Simulasi Pembuatan, Writing & Pemanggilan</button>
+    <button class="tab-btn" onclick="switchTab('tab3', this)">3. Peta Alur Data (Keyboard &rarr; RAM &rarr; CSV)</button>
+  </div>
+
+  <div class="container">
+    <!-- ==================== TAB 1: HUBUNGAN BERTINGKAT ==================== -->
+    <div id="tab1" class="tab-content active">
+      <div class="hierarchy-grid">
+        <div class="tree-area">
+          <div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">Klik salah satu kotak class di bawah untuk melihat detailnya:</div>
+
+          <!-- LEVEL 1 + UTILITY -->
+          <div class="node-row">
+            <div class="class-card selected" id="card-app" onclick="showClassDetail('app')">
+              <span class="lvl-tag lvl-1">Tingkat 1 (Induk Utama)</span>
+              <div class="class-name">App.java</div>
+              <div class="class-role">Pengendali Menu, Validasi & Katalog</div>
+            </div>
+
+            <div style="color:#fbbf24; font-family:Consolas; font-size:12px;">&larr; kirim daftarMenu &rarr;</div>
+
+            <div class="class-card utility" id="card-file" onclick="showClassDetail('file')">
+              <span class="lvl-tag lvl-util">Jalur Samping (Utility)</span>
+              <div class="class-name">FileManager.java</div>
+              <div class="class-role">Penulis Laporan Permanen (.csv)</div>
+            </div>
+          </div>
+
+          <div class="connector">
+            &darr; Memiliki 1 ke Banyak (1 : 0..*) via <b>ArrayList&lt;Menu&gt; daftarMenu</b> &darr;
+          </div>
+
+          <!-- LEVEL 2 -->
+          <div class="node-row">
+            <div class="class-card" id="card-menu" onclick="showClassDetail('menu')">
+              <span class="lvl-tag lvl-2">Tingkat 2 (Wadah Menengah)</span>
+              <div class="class-name">Menu.java</div>
+              <div class="class-role">Satu Produk Kuliner & Kalkulator BEP</div>
+            </div>
+          </div>
+
+          <div class="connector">
+            &darr; Komposisi 1 ke Banyak (1 : 1..*) via <b>ArrayList&lt;BahanBaku&gt; daftarBahan</b> &darr;
+          </div>
+
+          <!-- LEVEL 3 -->
+          <div class="node-row">
+            <div class="class-card" id="card-bahan" onclick="showClassDetail('bahan')">
+              <span class="lvl-tag lvl-3">Tingkat 3 (Unit Terkecil)</span>
+              <div class="class-name">BahanBaku.java</div>
+              <div class="class-role">Satu Komponen Bahan & Rumus Waste</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL DETAIL -->
+        <div class="detail-panel" id="classDetailBox"></div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: SIMULASI STEP BY STEP ==================== -->
+    <div id="tab2" class="tab-content">
+      <div class="sim-controls">
+        <button class="ctrl" id="btnPrev" onclick="prevStep()">&#9664; Sebelumnya</button>
+        <button class="ctrl primary" id="btnPlay" onclick="togglePlay()">&#9654; Putar Otomatis</button>
+        <button class="ctrl" id="btnNext" onclick="nextStep()">Selanjutnya &#9654;</button>
+        <button class="ctrl" onclick="resetSim()">&#8634; Reset</button>
+      </div>
+
+      <div class="sim-grid">
+        <div>
+          <div class="explain-card">
+            <span class="badge" id="stepBadge">LANGKAH 1 / 7</span>
+            <p class="explain-p" id="explainText"></p>
+          </div>
+          <pre class="code-view" id="codeBlock"></pre>
+        </div>
+
+        <div class="mem-box">
+          <!-- ZONA 1: INPUT KEYBOARD -->
+          <div class="zone">
+            <div class="zone-title">1. Input Keyboard & Validasi (App.java &rarr; bacaAngka())</div>
+            <div class="slot-row" id="zoneInput"></div>
+          </div>
+
+          <!-- ZONA 2: MEMORI RAM (HEAP) -->
+          <div class="zone">
+            <div class="zone-title">2. Memori RAM (Objek & ArrayList Bertingkat)</div>
+            <div id="zoneMemory" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+
+          <!-- ZONA 3: OUTPUT TERMINAL / CSV -->
+          <div class="zone">
+            <div class="zone-title">3. Output Pemanggilan (Layar Terminal / File Disk CSV)</div>
+            <div id="zoneOutput"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: DATA PIPELINE ==================== -->
+    <div id="tab3" class="tab-content">
+      <div class="pipeline">
+        <div class="pipe-step">
+          <div>
+            <div class="pipe-stage">TAHAP 1: INPUT</div>
+            <div class="pipe-sub">Keyboard &rarr; Scanner</div>
+          </div>
+          <div class="pipe-desc">
+            Pengguna mengetik data melalui konsol. Seluruh masukan ditangkap sebagai teks mentah menggunakan <span class="code-pill">scanner.nextLine()</span> agar tidak terjadi sisa karakter <i>Enter</i> di buffer.
+          </div>
+        </div>
+
+        <div class="pipe-arrow">&darr; Disaring oleh method bacaAngka() (try-catch NumberFormatException) &darr;</div>
+
+        <div class="pipe-step">
+          <div>
+            <div class="pipe-stage">TAHAP 2: VALIDASI</div>
+            <div class="pipe-sub">Teks &rarr; Angka Aman</div>
+          </div>
+          <div class="pipe-desc">
+            Teks diubah menjadi angka dengan <span class="code-pill">Double.parseDouble()</span>. Jika user mengetik huruf atau angka negatif (<span class="code-pill">&lt; 0</span>), input langsung ditolak sebelum masuk ke memori objek.
+          </div>
+        </div>
+
+        <div class="pipe-arrow">&darr; Dikirim ke Constructor (new BahanBaku &amp; new Menu) &darr;</div>
+
+        <div class="pipe-step">
+          <div>
+            <div class="pipe-stage">TAHAP 3: WRITING RAM</div>
+            <div class="pipe-sub">Objek &rarr; ArrayList</div>
+          </div>
+          <div class="pipe-desc">
+            Data disimpan ke atribut <span class="code-pill">private</span> di dalam objek. Objek <span class="code-pill">BahanBaku</span> disusun berurutan ke <span class="code-pill">daftarBahan</span>, lalu satu paket objek <span class="code-pill">Menu</span> disimpan ke katalog utama <span class="code-pill">daftarMenu</span> via <span class="code-pill">.add()</span>.
+          </div>
+        </div>
+
+        <div class="pipe-arrow">&darr; Dipanggil kembali lewat index .get(i) &amp; method getter (Bottom-Up) &darr;</div>
+
+        <div class="pipe-step">
+          <div>
+            <div class="pipe-stage">TAHAP 4: RETRIEVAL</div>
+            <div class="pipe-sub">Layar Terminal &amp; File CSV</div>
+          </div>
+          <div class="pipe-desc">
+            <b>1. Ke Layar Terminal (Menu 3 &amp; 4):</b> <span class="code-pill">App</span> memanggil <span class="code-pill">daftarMenu.get(i)</span>, lalu memicu perhitungan berantai (<span class="code-pill">Menu</span> menjumlahkan <span class="code-pill">BahanBaku</span>) dan mencetaknya dalam tabel presisi.<br>
+            <b>2. Ke Penyimpanan Permanen (Menu 5):</b> <span class="code-pill">FileManager</span> membuka aliran tulis <span class="code-pill">PrintWriter</span> dan menuliskan seluruh isi memori ke <span class="code-pill">laporan_analisis_hpp_bep.csv</span> dalam 3 bagian (A, B, C).
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ==================== LOGIKA TAB SWITCHING ==================== */
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+  if (tabId !== 'tab2') stopPlay();
+}
+
+/* ==================== DATA & LOGIKA TAB 1 ==================== */
+const classDetails = {
+  app: {
+    title: "App.java (Tingkat 1 — Pengendali & Induk)",
+    relasi: "Memiliki banyak objek Menu di dalam <b>private static ArrayList&lt;Menu&gt; daftarMenu</b>.",
+    atribut: [
+      "<span class='code-pill'>scanner</span> : Membaca input dari keyboard.",
+      "<span class='code-pill'>daftarMenu</span> : Katalog utama penyimpan semua menu.",
+      "<span class='code-pill'>biayaTetapBulanan</span> & <span class='code-pill'>hariKerjaSebulan</span> : Parameter operasional usaha."
+    ],
+    method: [
+      "<span class='code-pill'>main()</span> : Mengatur siklus menu utama (do-while & switch-case).",
+      "<span class='code-pill'>tambahMenuBaru()</span> : Membuat objek Menu & BahanBaku lalu memasukkannya ke ArrayList.",
+      "<span class='code-pill'>tampilkanAnalisisMenu()</span> & <span class='code-pill'>simulasiPenjualan()</span> : Memanggil data kembali lewat .get(i).",
+      "<span class='code-pill'>bacaAngka()</span> : Pintu gerbang validasi input agar anti-crash."
+    ]
+  },
+  menu: {
+    title: "Menu.java (Tingkat 2 — Wadah Menengah)",
+    relasi: "Dimiliki oleh <b>App</b>, dan memiliki banyak <b>BahanBaku</b> via <b>private ArrayList&lt;BahanBaku&gt; daftarBahan</b> (Komposisi Kuat).",
+    atribut: [
+      "<span class='code-pill'>namaMenu</span> : Nama produk kuliner (contoh: Jus Mangga).",
+      "<span class='code-pill'>daftarBahan</span> : Daftar khusus bahan milik menu ini saja (non-static).",
+      "<span class='code-pill'>biayaKemasan</span> & <span class='code-pill'>targetMargin</span> : Biaya cup/box dan persen keuntungan."
+    ],
+    method: [
+      "<span class='code-pill'>tambahBahan(BahanBaku)</span> : Memasukkan bahan baru ke daftarBahan.",
+      "<span class='code-pill'>hitungHPP()</span> : Menjumlahkan seluruh biaya bahan + kemasan.",
+      "<span class='code-pill'>hitungHargaJualBulat()</span> : Rumus margin ritel dibulatkan ke kelipatan Rp 500.",
+      "<span class='code-pill'>hitungBEPUnitBulanan()</span> : Menghitung minimal porsi terjual agar balik modal."
+    ]
+  },
+  bahan: {
+    title: "BahanBaku.java (Tingkat 3 — Unit Terkecil)",
+    relasi: "Komponen atomik di dalam <b>Menu</b>. Tidak memiliki daftar lain di dalamnya.",
+    atribut: [
+      "<span class='code-pill'>nama</span> : Nama bahan baku (contoh: Mangga Harum Manis).",
+      "<span class='code-pill'>hargaBeli</span> & <span class='code-pill'>nettoKemasan</span> : Harga dan berat/volume kemasan utuh.",
+      "<span class='code-pill'>takaranPakai</span> & <span class='code-pill'>persenSusut</span> : Takaran resep per porsi dan persentase waste."
+    ],
+    method: [
+      "<span class='code-pill'>hitungBiayaPerPorsi()</span> : Menghitung modal bersih: (hargaBeli / netto) * takaran * (1 + susut/100).",
+      "<span class='code-pill'>getNama()</span> & <span class='code-pill'>getTakaranPakai()</span> : Getter untuk membaca atribut private."
+    ]
+  },
+  file: {
+    title: "FileManager.java (Jalur Samping — Output Disk)",
+    relasi: "Menerima kiriman <b>daftarMenu</b> dari <b>App</b> untuk ditulis menjadi file permanen di hard disk.",
+    atribut: [
+      "<span class='code-pill'>FILE_NAME</span> : Konstanta nama file output (\"laporan_analisis_hpp_bep.csv\")."
+    ],
+    method: [
+      "<span class='code-pill'>simpanKeCSV(...)</span> : Membuka PrintWriter, mengambil waktu cetak (LocalDateTime), lalu menulis Bagian A (Fixed Cost), Bagian B (Tabel Menu & Rata-rata), dan Bagian C (Rincian Bahan Baku)."
+    ]
+  }
+};
+
+function showClassDetail(key) {
+  document.querySelectorAll('.class-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('card-' + key).classList.add('selected');
+
+  const d = classDetails[key];
+  document.getElementById('classDetailBox').innerHTML = `
+    <h3>${d.title}</h3>
+    <div class="detail-sec">
+      <h4>Hubungan Relasi</h4>
+      <p style="font-size:13px; color:#e2e8f0; margin:0; line-height:1.5;">${d.relasi}</p>
+    </div>
+    <div class="detail-sec">
+      <h4>Atribut (Data yang Disimpan)</h4>
+      <ul class="detail-list">${d.atribut.map(a => `<li>${a}</li>`).join('')}</ul>
+    </div>
+    <div class="detail-sec" style="margin-bottom:0;">
+      <h4>Method Utama (Perilaku & Kalkulasi)</h4>
+      <ul class="detail-list">${d.method.map(m => `<li>${m}</li>`).join('')}</ul>
+    </div>
+  `;
+}
+showClassDetail('app');
+
+/* ==================== DATA & LOGIKA TAB 2 (SIMULASI) ==================== */
+const simSteps = [
+  {
+    badge: "LANGKAH 1 / 7 — INPUT & VALIDASI KEYBOARD",
+    text: "User memilih Menu [2] dan mengetik data menu. Setiap input angka melewati <b>bacaAngka()</b> yang mem-parsing teks menjadi <b>double</b> dan menolak huruf/angka negatif.",
+    code: [
+      { l: "String namaMenu = scanner.nextLine(); // \"Jus Mangga\"", hl: true },
+      { l: "double kemasan = bacaAngka();        // 950", hl: true },
+      { l: "double margin = bacaAngka();         // 45", hl: true }
+    ],
+    input: [{ k: "namaMenu", v: "\"Jus Mangga\"" }, { k: "kemasan", v: "950.0 (Valid)" }, { k: "margin", v: "45.0% (Valid)" }],
+    memMenu: [],
+    tempMenu: null,
+    output: null
+  },
+  {
+    badge: "LANGKAH 2 / 7 — PEMBUATAN OBJEK TINGKAT 2 (Menu)",
+    text: "Baris <b>new Menu(...)</b> menciptakan objek <b>menu</b> di memori RAM. Di dalamnya otomatis lahir <b>daftarBahan</b> kosong (kapasitas 0).",
+    code: [
+      { l: "Menu menu = new Menu(namaMenu, kemasan, margin);", hl: true },
+      { l: "// Di dalam Menu.java otomatis terbentuk:", hl: false },
+      { l: "private ArrayList<BahanBaku> daftarBahan = new ArrayList<>();", hl: true }
+    ],
+    input: [{ k: "Status", v: "Data diteruskan ke Constructor Menu" }],
+    memMenu: [],
+    tempMenu: { name: "Objek menu: \"Jus Mangga\"", bahan: [] },
+    output: null
+  },
+  {
+    badge: "LANGKAH 3 / 7 — PEMBUATAN & WRITING TINGKAT 3 (BahanBaku)",
+    text: "Loop bahan berjalan 2 kali (Mangga & Gula). Setiap putaran membuat objek <b>new BahanBaku(...)</b> dan menyimpannya ke <b>daftarBahan</b> via <b>.add()</b> pada indeks [0] dan [1].",
+    code: [
+      { l: "menu.tambahBahan(new BahanBaku(\"Mangga\", 22000, 1000, 150, 25));", hl: true },
+      { l: "menu.tambahBahan(new BahanBaku(\"Gula Cair\", 18000, 1000, 30, 2));", hl: true },
+      { l: "// daftarBahan.add(bahan) menyusun ke indeks 0 & 1", hl: false }
+    ],
+    input: [{ k: "Bahan 1", v: "Mangga (waste 25%)" }, { k: "Bahan 2", v: "Gula Cair (waste 2%)" }],
+    memMenu: [],
+    tempMenu: {
+      name: "Objek menu: \"Jus Mangga\"",
+      bahan: [
+        { idx: 0, name: "BahanBaku: Mangga", desc: "Biaya: Rp 4.125" },
+        { idx: 1, name: "BahanBaku: Gula Cair", desc: "Biaya: Rp 551" }
+      ]
+    },
+    output: null
+  },
+  {
+    badge: "LANGKAH 4 / 7 — WRITING KE INDUK TINGKAT 1 (daftarMenu)",
+    text: "User mengetik 'n' (selesai input bahan). Seluruh paket objek <b>menu</b> beserta isi <b>daftarBahan</b>-nya disimpan ke katalog utama <b>daftarMenu</b> pada <b>Indeks [0]</b>.",
+    code: [
+      { l: "if (!scanner.nextLine().trim().equalsIgnoreCase(\"y\")) break;", hl: false },
+      { l: "daftarMenu.add(menu); // Masuk ke Indeks [0] daftarMenu", hl: true }
+    ],
+    input: [{ k: "Konfirmasi", v: "'n' -> Keluar loop bahan" }],
+    memMenu: [{ idx: 0, name: "Menu: Jus Mangga", desc: "2 Bahan | HPP: Rp 5.626 | Jual: Rp 10.500", active: false }],
+    tempMenu: null,
+    output: "Struk rincian bahan langsung dicetak ke layar konsol."
+  },
+  {
+    badge: "LANGKAH 5 / 7 — PEMANGGILAN KE TABEL TERMINAL (Menu 3)",
+    text: "Saat Menu [3] dipilih, <b>for-loop</b> memanggil <b>daftarMenu.get(0)</b>. Terjadi kalkulasi <i>bottom-up</i>: <b>Menu</b> menjumlahkan <b>BahanBaku</b>, lalu mengembalikan HPP & BEP ke <b>App</b>.",
+    code: [
+      { l: "for (int i = 0; i < daftarMenu.size(); i++) {", hl: true },
+      { l: "    Menu m = daftarMenu.get(i); // Ambil Indeks [0]", hl: true },
+      { l: "    // Cetak m.getNamaMenu(), m.hitungHPP(), m.hitungBEPUnitBulanan()", hl: true },
+      { l: "}", hl: false }
+    ],
+    input: [{ k: "Pilihan Menu", v: "[3] Lihat Tabel Analisis" }],
+    memMenu: [{ idx: 0, name: "Menu: Jus Mangga", desc: "Dibaca via .get(0)", active: true }],
+    tempMenu: null,
+    output: "| No | Nama Menu   | HPP/Porsi | Harga Jual | Profit/Pcs | BEP/Bln |\n| 1  | Jus Mangga  | Rp 5.626  | Rp 10.500  | Rp 4.874   | 616 pcs |"
+  },
+  {
+    badge: "LANGKAH 6 / 7 — PEMANGGILAN SPESIFIK SIMULASI (Menu 4)",
+    text: "Di Menu [4], user memilih menu nomor <b>1</b>. Karena indeks mulai dari 0, kode menghitung <b>idx = 1 - 1 = 0</b> dan mengambil <b>daftarMenu.get(0)</b> untuk menghitung laba.",
+    code: [
+      { l: "int idx = (int) bacaAngka() - 1; // 1 - 1 = 0", hl: true },
+      { l: "Menu m = daftarMenu.get(idx);    // Ambil Indeks [0]", hl: true },
+      { l: "double labaBersih = omzetBulan - totalModal;", hl: true }
+    ],
+    input: [{ k: "Pilih Menu", v: "1 -> idx = 0" }, { k: "Laku/Hari", v: "35 porsi" }],
+    memMenu: [{ idx: 0, name: "Menu: Jus Mangga", desc: "Hitung omzet & laba bersih", active: true }],
+    tempMenu: null,
+    output: "PROYEKSI BULANAN (22 hari = 770 porsi):\nOmzet: Rp 8.085.000 | Modal: Rp 7.332.020 | Laba: Rp 752.980 [UNTUNG]"
+  },
+  {
+    badge: "LANGKAH 7 / 7 — WRITING PERMANEN KE FILE CSV (Menu 5)",
+    text: "Di Menu [5], <b>App</b> mengirim <b>daftarMenu</b> ke <b>FileManager.simpanKeCSV()</b>. <b>PrintWriter</b> menulis seluruh data memori ke file <b>laporan_analisis_hpp_bep.csv</b> di hard disk.",
+    code: [
+      { l: "FileManager.simpanKeCSV(daftarMenu, biayaTetapBulanan, hariKerjaSebulan);", hl: true },
+      { l: "// Di FileManager.java: menulis Bagian A, Bagian B, & Bagian C (Nested Loop)", hl: true }
+    ],
+    input: [{ k: "Pilihan Menu", v: "[5] Ekspor Laporan ke CSV" }],
+    memMenu: [{ idx: 0, name: "Menu: Jus Mangga", desc: "Dibaca seluruh atribut & bahannya", active: true }],
+    tempMenu: null,
+    output: "[OK] File 'laporan_analisis_hpp_bep.csv' tercipta di folder proyek (siap buka di Excel)."
+  }
+];
+
+let curStep = 0;
+let playTimer = null;
+
+function renderSim() {
+  const s = simSteps[curStep];
+  document.getElementById("stepBadge").textContent = s.badge;
+  document.getElementById("explainText").innerHTML = s.text;
+
+  document.getElementById("codeBlock").innerHTML = s.code.map(c =>
+    c.hl ? `<span class="hl">${esc(c.l)}</span>` : `${esc(c.l)}\n`
+  ).join("");
+
+  // Zone 1: Input
+  document.getElementById("zoneInput").innerHTML = s.input.map(i => `
+    <div class="slot">
+      <div class="slot-idx">${i.k}</div>
+      <div class="slot-main">${i.v}</div>
+    </div>
+  `).join("");
+
+  // Zone 2: Memory
+  let memHtml = "";
+  const listHtml = s.memMenu.length === 0
+    ? `<span style="color:#64748b; font-size:12px; font-style:italic;">daftarMenu = [ ] (Kosong)</span>`
+    : s.memMenu.map(m => `
+        <div class="slot ${m.active ? 'green' : ''}">
+          <div class="slot-idx">daftarMenu Indeks [${m.idx}]</div>
+          <div class="slot-main">${m.name}</div>
+          <div class="slot-desc">${m.desc}</div>
+        </div>
+      `).join("");
+  memHtml += `<div class="slot-row">${listHtml}</div>`;
+
+  if (s.tempMenu) {
+    const bHtml = s.tempMenu.bahan.length === 0
+      ? `<span style="color:#94a3b8; font-size:11px; font-style:italic;">daftarBahan = [ ] (Kosong)</span>`
+      : s.tempMenu.bahan.map(b => `
+          <div class="slot purple">
+            <div class="slot-idx">daftarBahan Indeks [${b.idx}]</div>
+            <div class="slot-main">${b.name}</div>
+            <div class="slot-desc">${b.desc}</div>
+          </div>
+        `).join("");
+    memHtml += `
+      <div style="border:1px solid #a855f7; background:rgba(168,85,247,0.1); padding:8px; border-radius:6px;">
+        <div style="font-size:11px; color:#d8b4fe; font-weight:bold; margin-bottom:6px;">${s.tempMenu.name}</div>
+        <div class="slot-row">${bHtml}</div>
+      </div>
+    `;
+  }
+  document.getElementById("zoneMemory").innerHTML = memHtml;
+
+  // Zone 3: Output
+  document.getElementById("zoneOutput").innerHTML = s.output
+    ? `<div class="io-box">${s.output}</div>`
+    : `<span style="color:#64748b; font-size:12px; font-style:italic;">Belum ada output dicetak pada tahap ini.</span>`;
+
+  document.getElementById("btnPrev").disabled = curStep === 0;
+  document.getElementById("btnNext").disabled = curStep === simSteps.length - 1;
+}
+
+function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function nextStep() { if (curStep < simSteps.length - 1) { curStep++; renderSim(); } else stopPlay(); }
+function prevStep() { if (curStep > 0) { curStep--; renderSim(); } }
+function resetSim() { stopPlay(); curStep = 0; renderSim(); }
+function togglePlay() {
+  if (playTimer) stopPlay();
+  else {
+    if (curStep === simSteps.length - 1) curStep = 0;
+    renderSim();
+    document.getElementById("btnPlay").innerHTML = "&#10074;&#10074; Jeda";
+    playTimer = setInterval(nextStep, 2800);
+  }
+}
+function stopPlay() {
+  clearInterval(playTimer);
+  playTimer = null;
+  document.getElementById("btnPlay").innerHTML = "&#9654; Putar Otomatis";
+}
+renderSim();
+</script>
+</body>
+</html>
