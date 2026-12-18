@@ -56,7 +56,7 @@ public class App {
     }
 
     private static boolean konfirmasiKembali() {
-        System.out.print("\n  > Tekan Enter untuk kembali ke menu utama > ");
+        System.out.print("\n  Tekan Enter untuk kembali ke menu utama > ");
         String jawab = scanner.nextLine().trim().toLowerCase();
         if (jawab.equals("exit") || jawab.equals("keluar")) {
             System.out.println("\n  [INFO] Terima kasih telah menggunakan program ini.");
@@ -218,7 +218,7 @@ public class App {
         else if (labaBersih < 0) status = "RUGI";
 
         System.out.println("\n+----------------------------------------------------------------+");
-        System.out.printf("| PROYEKSI BULANAN: %-44s |%n", potongTeks(m.getNamaMenu().toUpperCase(), 44));
+        System.out.printf("| PROYEKSI BULANAN: %-44s |%n", potongTeks(m.getNamaMenu().toUpperCase(), 41));
         System.out.println("|-----------------------------------+----------------------------|");
         System.out.printf("| Volume Penjualan (%2d hari kerja)  | %,19d porsi  |%n", hariKerjaSebulan, totalUnitBulan);
         System.out.printf("| Omzet Kotor Bulanan               | Rp %,23.0f |%n", omzetBulan);

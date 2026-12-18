@@ -1,31 +1,23 @@
 LAPORAN ANALISIS HARGA POKOK PENJUALAN (HPP) & BEP
-Tanggal Cetak;14/12/2026 15:07:51
+Tanggal Cetak;17/12/2026 12:10:37
 
 A. RINGKASAN BIAYA TETAP USAHA (FIXED COST)
 Keterangan;Nilai (Rp);Satuan
-Total Biaya Tetap Bulanan;850000;per bulan
+Total Biaya Tetap Bulanan;2000000;per bulan
 Hari Kerja Operasional;20;hari/bulan
-Target Beban Tetap Harian;42500;per hari
+Target Beban Tetap Harian;100000;per hari
 
 B. ANALISIS HARGA JUAL & TITIK IMPAS (BEP) PER MENU
 No;Nama Menu;Biaya Bahan (Rp);Biaya Kemasan (Rp);Total HPP (Rp);Margin (%);Harga Jual (Rp);Profit/Porsi (Rp);BEP Bulanan (Porsi);BEP Harian (Porsi)
-1;jus mangga;5665;400;6065;30,0%;9000;2935;290;15
-2;Jus Mangga;6748;400;7148;30,0%;10500;3353;254;13
-;RATA-RATA KESELURUHAN;;;6606;;;3144;;
+1;Jus Mangga;8886;450;9336;40,0%;16000;6665;301;16
+;RATA-RATA KESELURUHAN;;;9336;;;6665;;
 
 C. RINCIAN MODAL BAHAN BAKU PER MENU (BILL OF MATERIALS)
-Menu #1: jus mangga (Target Margin: 30,0%)
+Menu #1: Jus Mangga (Target Margin: 40,0%)
 No;Nama Bahan Baku;Takaran Pakai;Satuan;Biaya Bersih/Porsi (Rp);Porsi Modal (%)
-1;Mangga;250,0;gr/ml;5665;93,4%
-2;Kemasan / Cup / Packaging;1.0;pcs;400;6,6%
-;TOTAL HPP PER PORSI;;;6065;100.0%
-
-Menu #2: Jus Mangga (Target Margin: 30,0%)
-No;Nama Bahan Baku;Takaran Pakai;Satuan;Biaya Bersih/Porsi (Rp);Porsi Modal (%)
-1;Mangga;250,0;gr/ml;5150;72,1%
-2;Air;80,0;gr/ml;28;0,4%
-3;Es Batu;50,0;gr/ml;100;1,4%
-4;Susu;50,0;gr/ml;1470;20,6%
-5;Kemasan / Cup / Packaging;1.0;pcs;400;5,6%
-;TOTAL HPP PER PORSI;;;7148;100.0%
+1;Mangga;250,0;gr/ml;6438;69,0%
+2;Susu 1L;80,0;gr/ml;2285;24,5%
+3;Es Batu;80,0;gr/ml;163;1,7%
+4;Kemasan / Cup / Packaging;1.0;pcs;450;4,8%
+;TOTAL HPP PER PORSI;;;9336;100.0%
 
